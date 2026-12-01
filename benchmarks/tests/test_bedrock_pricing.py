@@ -164,3 +164,32 @@ class AnthropicRatesTest(unittest.TestCase):
         from bedrock_pricing import ANTHROPIC_PRICES_AS_OF
 
         self.assertRegex(ANTHROPIC_PRICES_AS_OF, r"^\d{4}-\d{2}-\d{2}$")
+
+    def test_sonnet_5_5_cache_read_is_half_sonnet_5s(self) -> None:
+        """Sonnet 5.5 reads cache at 1/20th of input, not the usual 1/10th.
+
+        Every other Claude row prices a cache read at a tenth of input, so
+        Sonnet 5.5 is easy to fill in from the row above it and the error is
+        invisible: the run still costs something, just twice too much on the
+        token class that dominates an agentic run. Pinned against usagetype
+        ``USE1_cache_read_tokens_standard`` in the AWS Price List API.
+        """
+        self.assertEqual(PRICES["anthropic.claude-sonnet-5-5"]["cache_read"], 0.11)
+        self.assertEqual(
+            PRICES["global.anthropic.claude-sonnet-5-5"]["cache_read"], 0.10
+        )
+        self.assertEqual(PRICES["anthropic.claude-sonnet-5"]["cache_read"], 0.22)
+
+    def test_sonnet_5_5_cache_read_cost_is_billed_at_the_lower_rate(self) -> None:
+        self.assertEqual(
+            cost_usd(
+                "us.anthropic.claude-sonnet-5-5", 0, 0, cache_read_tokens=1_000_000
+            ),
+            0.11,
+        )
+        self.assertEqual(
+            cost_usd(
+                "global.anthropic.claude-sonnet-5-5", 0, 0, cache_read_tokens=1_000_000
+            ),
+            0.10,
+        )

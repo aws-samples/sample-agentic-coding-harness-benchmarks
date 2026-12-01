@@ -226,18 +226,21 @@ PRICES: dict[str, dict[str, float]] = {
         "cache_read": 0.2,
         "output": 20.0,
     },
-    # Claude Sonnet 5.5 -- Regional.
+    # Claude Sonnet 5.5 -- Regional. Cache read is 0.11, half Sonnet 5's 0.22
+    # and 1/20th of input rather than the usual 1/10th; verified against
+    # usagetype USE1_cache_read_tokens_standard in the Price List API.
     "anthropic.claude-sonnet-5-5": {
         "input": 2.2,
         "cache_write": 2.75,
-        "cache_read": 0.22,
+        "cache_read": 0.11,
         "output": 11.0,
     },
-    # Claude Sonnet 5.5 -- Global cross-region.
+    # Claude Sonnet 5.5 -- Global cross-region. Cache read is 0.10, the same
+    # 1/20th-of-input ratio as the Regional row above.
     "global.anthropic.claude-sonnet-5-5": {
         "input": 2.0,
         "cache_write": 2.5,
-        "cache_read": 0.2,
+        "cache_read": 0.1,
         "output": 10.0,
     },
     # Claude Haiku 5.5 -- Regional, standard (prompt under 100K input tokens).
